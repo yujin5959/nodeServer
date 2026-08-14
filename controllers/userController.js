@@ -26,6 +26,13 @@ exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
+    // 이메일이나 비밀번호가 비어있으면 400 에러 반환
+    if (!email || !password) {
+      return res
+        .status(400)
+        .json({ error: "이메일과 비밀번호를 모두 입력해 주세요." });
+    }
+
     const user = await User.findOne({ email });
     if (!user) {
       return res
@@ -46,11 +53,7 @@ exports.login = async (req, res) => {
       { expiresIn: "1d" },
     );
 
-    res.status(200).json({
-      message: "로그인 성공",
-      token,
-      user: { _id: user._id, name: user.name, email: user.email },
-    });
+    res.status(200).json({ message: "로그인 성공", token });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
